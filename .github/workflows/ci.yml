@@ -12,5 +12,5 @@ jobs:
       cxx-standards: '["11", "17", "20"]'
       run-sanitizers: true
       enable-windows: true
-      enable-macos: false
+      enable-macos: true
       warnings-as-errors: true
