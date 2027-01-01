@@ -25,12 +25,6 @@ SOFTWARE.
 #include <atomic>
 #include <type_traits>
 
-#ifndef NDEBUG
-#define RIGTORP_SEQLOCK_NOINLINE __attribute__((noinline))
-#else
-#define RIGTORP_SEQLOCK_NOINLINE
-#endif
-
 namespace rigtorp {
 
 template <typename T> class Seqlock {
@@ -42,7 +36,7 @@ public:
 
   Seqlock() : seq_(0) {}
 
-  RIGTORP_SEQLOCK_NOINLINE T load() const noexcept {
+  T load() const noexcept {
     T copy;
     std::size_t seq0, seq1;
     do {
@@ -55,7 +49,7 @@ public:
     return copy;
   }
 
-  RIGTORP_SEQLOCK_NOINLINE void store(const T &desired) noexcept {
+  void store(const T &desired) noexcept {
     std::size_t seq0 = seq_.load(std::memory_order_relaxed);
     seq_.store(seq0 + 1, std::memory_order_release);
     std::atomic_signal_fence(std::memory_order_acq_rel);
@@ -79,5 +73,3 @@ private:
       "sizeof(Seqlock<T>) should be a multiple of kFalseSharingRange");
 };
 }
-
-#undef RIGTORP_SEQLOCK_NOINLINE
