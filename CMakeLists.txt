@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright Erik Rigtorp <erik@rigtorp.se>
+
 cmake_minimum_required(VERSION 3.21...3.30)
 
 project(Seqlock

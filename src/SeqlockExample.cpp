@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright Erik Rigtorp <erik@rigtorp.se>
+
 #include <rigtorp/Seqlock.h>
 #include <thread>
 
