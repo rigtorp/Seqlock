@@ -78,7 +78,7 @@ T load() const noexcept {
 Compiling this code specialized for `int` with `g++-5.2 -std=c++11 -O3` yields
 the following assembly:
 
-```
+```text
 0000000000401ad0 <_ZNK7rigtorp7SeqlockIiLm64EE4loadEv>:
   // copy = value_;
   401ad0:	8b 47 08             	mov    0x8(%rdi),%eax
@@ -103,7 +103,7 @@ data outside the critical section and the data is no longer protected
 from torn reads. Interestingly compiling using `clang++-3.7 -std=c++11
 -O3` produces the correct assembly:
 
-```
+```text
 0000000000401520 <_ZNK7rigtorp7SeqlockIiLm64EE4loadEv>:
   // do {
   //   seq0 = seq_.load(std::memory_order_acquire);
@@ -157,7 +157,7 @@ T load() const noexcept {
 Compiled with `g++-5.2 -std=c++11 -O3` it produces the
 following correct assembly:
 
-```
+```text
 00000000004014e0 <_ZNK7rigtorp7SeqlockIiE4loadEv>:
   4014e0:	48 8d 4f 08          	lea    0x8(%rdi),%rcx
   4014e4:	0f 1f 40 00          	nopl   0x0(%rax)
