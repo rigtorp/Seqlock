@@ -42,13 +42,14 @@ t.join();
 
 ## Usage
 
-Create a seqlock:
+Create a seqlock (value-initialized, or with an initial value):
 
 ```cpp
 struct Data {
   std::size_t a, b, c;
 };
 rigtorp::Seqlock<Data> sl;
+rigtorp::Seqlock<Data> sl_init({1, 2, 3});
 ```
 
 Store a value (can only be called from a single thread):
@@ -311,7 +312,8 @@ Run the test suite with:
 cmake --preset debug && cmake --build --preset debug && ctest --preset debug
 ```
 
-* Single-threaded alignment, zero-initialization, and store/load tests.
+* Single-threaded alignment, default/initial-value construction, and
+  store/load tests.
 * Multithreaded fuzz tests across 12-, 24-, and 128-byte payloads
   checking both torn-read freedom and per-reader monotonicity.
 
@@ -339,7 +341,7 @@ Logs are written to `build/{genmc,klee,dartagnan}/`.
   and requires GenMC to catch an assertion violation on each.
 * **[KLEE](https://klee-se.org/)** (`verification/klee/`, KLEE 3.3 /
   Clang 19): Symbolic roundtrip (`klee_make_symbolic`),
-  zero-initialization, memory safety, and
+  default/initial-value construction, memory safety, and
   `sizeof(Seqlock<T>) % 128 == 0` alignment across payload sizes `1`,
   `3`, `4`, `12`, `24`, and `128` bytes, plus `size_t` sequence
   wraparound parity.

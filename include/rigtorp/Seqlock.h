@@ -17,9 +17,14 @@ public:
   static_assert(std::is_default_constructible<T>::value,
                 "T must satisfy is_default_constructible");
 
-  Seqlock() : seq_(0) {
+  Seqlock() : Seqlock(T{}) {}
+
+  explicit Seqlock(const T &initial) noexcept : seq_(0) {
+    Word buf[kNumWords];
+    buf[kNumWords - 1] = 0;
+    std::memcpy(buf, &initial, sizeof(T));
     for (std::size_t i = 0; i < kNumWords; ++i) {
-      data_[i].store(0, std::memory_order_relaxed);
+      data_[i].store(buf[i], std::memory_order_relaxed);
     }
   }
 
