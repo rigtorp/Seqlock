@@ -4,52 +4,70 @@
 #pragma once
 
 #include <atomic>
+#include <cstdint>
+#include <cstring>
 #include <type_traits>
 
 namespace rigtorp {
 
 template <typename T> class Seqlock {
 public:
-  static_assert(std::is_nothrow_copy_assignable<T>::value,
-                "T must satisfy is_nothrow_copy_assignable");
-  static_assert(std::is_trivially_copy_assignable<T>::value,
-                "T must satisfy is_trivially_copy_assignable");
+  static_assert(std::is_trivially_copyable<T>::value,
+                "T must satisfy is_trivially_copyable");
+  static_assert(std::is_default_constructible<T>::value,
+                "T must satisfy is_default_constructible");
 
-  Seqlock() : seq_(0) {}
+  Seqlock() : seq_(0) {
+    for (std::size_t i = 0; i < kNumWords; ++i) {
+      data_[i].store(0, std::memory_order_relaxed);
+    }
+  }
 
   T load() const noexcept {
-    T copy;
+    Word buf[kNumWords];
     std::size_t seq0, seq1;
     do {
       seq0 = seq_.load(std::memory_order_acquire);
-      std::atomic_signal_fence(std::memory_order_acq_rel);
-      copy = value_;
-      std::atomic_signal_fence(std::memory_order_acq_rel);
-      seq1 = seq_.load(std::memory_order_acquire);
-    } while (seq0 != seq1 || seq0 & 1);
+      for (std::size_t i = 0; i < kNumWords; ++i) {
+        buf[i] = data_[i].load(std::memory_order_relaxed);
+      }
+      std::atomic_thread_fence(std::memory_order_acquire);
+      seq1 = seq_.load(std::memory_order_relaxed);
+    } while (seq0 != seq1 || (seq0 & 1));
+
+    T copy;
+    std::memcpy(&copy, buf, sizeof(T));
     return copy;
   }
 
   void store(const T &desired) noexcept {
+    Word buf[kNumWords];
+    buf[kNumWords - 1] = 0;
+    std::memcpy(buf, &desired, sizeof(T));
+
     std::size_t seq0 = seq_.load(std::memory_order_relaxed);
-    seq_.store(seq0 + 1, std::memory_order_release);
-    std::atomic_signal_fence(std::memory_order_acq_rel);
-    value_ = desired;
-    std::atomic_signal_fence(std::memory_order_acq_rel);
+    seq_.store(seq0 + 1, std::memory_order_relaxed);
+    std::atomic_thread_fence(std::memory_order_release);
+    for (std::size_t i = 0; i < kNumWords; ++i) {
+      data_[i].store(buf[i], std::memory_order_relaxed);
+    }
     seq_.store(seq0 + 2, std::memory_order_release);
   }
 
 private:
+  using Word = std::uintptr_t;
+  static const std::size_t kNumWords =
+      (sizeof(T) + sizeof(Word) - 1) / sizeof(Word);
   static const std::size_t kFalseSharingRange = 128;
 
-  // Align to prevent false sharing with adjecent data
-  alignas(kFalseSharingRange) T value_;
+  // Align to prevent false sharing with adjacent data
+  alignas(kFalseSharingRange) std::atomic<Word> data_[kNumWords];
   std::atomic<std::size_t> seq_;
-  // Padding to prevent false sharing with adjecent data
+  // Padding to prevent false sharing with adjacent data
   char padding_[kFalseSharingRange -
-                ((sizeof(value_) + sizeof(seq_)) % kFalseSharingRange)];
+                ((sizeof(data_) + sizeof(seq_)) % kFalseSharingRange)];
   static_assert(
-      ((sizeof(value_) + sizeof(seq_) + sizeof(padding_)) %
+      ((sizeof(data_) + sizeof(seq_) + sizeof(padding_)) %
        kFalseSharingRange) == 0,
       "sizeof(Seqlock<T>) should be a multiple of kFalseSharingRange");
 };
