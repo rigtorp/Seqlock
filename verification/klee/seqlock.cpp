@@ -19,6 +19,11 @@ struct Bytes3 {
   std::uint8_t a, b, c;
 };
 
+struct NonZeroDefault {
+  std::uint32_t a = 42;
+  std::uint32_t b = 1337;
+};
+
 struct Odd12 {
   std::uint32_t a, b, c;
 };
@@ -46,6 +51,10 @@ template <typename T> static void verify_roundtrip(const char *name) {
   T y;
   klee_make_symbolic(&x, sizeof(T), name);
   klee_make_symbolic(&y, sizeof(T), name);
+
+  rigtorp::Seqlock<T> sl_init(x);
+  T r0 = sl_init.load();
+  klee_assert(std::memcmp(&r0, &x, sizeof(T)) == 0);
 
   sl.store(x);
   T r1 = sl.load();
@@ -84,6 +93,11 @@ int main() {
   verify_roundtrip<Odd12>("odd12");
   verify_roundtrip<Data24>("data24");
   verify_roundtrip<Data128>("data128");
+  {
+    rigtorp::Seqlock<NonZeroDefault> sl;
+    NonZeroDefault init = sl.load();
+    klee_assert(init.a == 42 && init.b == 1337);
+  }
   verify_seq_wraparound();
   return 0;
 }

@@ -18,6 +18,11 @@ struct Bytes3 {
   std::uint8_t a, b, c;
 };
 
+struct NonZeroDefault {
+  std::uint32_t a = 42;
+  std::uint32_t b = 1337;
+};
+
 struct Odd12 {
   std::uint32_t a, b, c;
 
@@ -133,13 +138,31 @@ void fuzz_test(const char *name, std::size_t num_readers,
 int main(int, char *[]) {
   using namespace rigtorp;
 
-  // Alignment and zero-initialization checks across payload sizes
+  // Alignment and value-initialization checks across payload sizes
   check_basic<std::uint8_t>();
   check_basic<Bytes3>();
   check_basic<int>();
   check_basic<Odd12>();
   check_basic<Data24>();
   check_basic<Data128>();
+
+  // Non-zero default-constructed T and initial-value constructor checks
+  {
+    Seqlock<NonZeroDefault> sl;
+    const NonZeroDefault init = sl.load();
+    if (init.a != 42 || init.b != 1337) {
+      std::terminate();
+    }
+
+    NonZeroDefault custom;
+    custom.a = 7;
+    custom.b = 99;
+    Seqlock<NonZeroDefault> sl2(custom);
+    const NonZeroDefault init2 = sl2.load();
+    if (init2.a != 7 || init2.b != 99) {
+      std::terminate();
+    }
+  }
 
   // Sequential store/load check
   {
