@@ -53,4 +53,4 @@ private:
        kFalseSharingRange) == 0,
       "sizeof(Seqlock<T>) should be a multiple of kFalseSharingRange");
 };
-}
+} // namespace rigtorp

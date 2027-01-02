@@ -94,7 +94,7 @@ the following assembly:
   401ae3:	83 e2 01             	and    $0x1,%edx
   401ae6:	75 f0                	jne    401ad8 <_ZNK7rigtorp7SeqlockIiLm64EE4loadEv+0x8>
   // return copy;
-  401ae8:	f3 c3                	repz retq 
+  401ae8:	f3 c3                	repz retq
   401aea:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
 ```
 
@@ -106,7 +106,7 @@ from torn reads. Interestingly compiling using `clang++-3.7 -std=c++11
 ```
 0000000000401520 <_ZNK7rigtorp7SeqlockIiLm64EE4loadEv>:
   // do {
-  //   seq0 = seq_.load(std::memory_order_acquire);  
+  //   seq0 = seq_.load(std::memory_order_acquire);
   401520:	48 8b 0f             	mov    (%rdi),%rcx
   //   copy = value_;
   401523:	8b 47 08             	mov    0x8(%rdi),%eax
@@ -118,9 +118,9 @@ from torn reads. Interestingly compiling using `clang++-3.7 -std=c++11
   40152e:	48 39 d1             	cmp    %rdx,%rcx
   401531:	75 ed                	jne    401520 <_ZNK7rigtorp7SeqlockIiLm64EE4loadEv>
   // return copy;
-  401533:	c3                   	retq   
+  401533:	c3                   	retq
   401534:	66 2e 0f 1f 84 00 00 	nopw   %cs:0x0(%rax,%rax,1)
-  40153b:	00 00 00 
+  40153b:	00 00 00
   40153e:	66 90                	xchg   %ax,%ax
 ```
 
@@ -135,7 +135,7 @@ There are two ways to fix this:
   only work on the [x86 memory model][x86-mm]. On
   [ARM memory model][arm-mm] you need to inserts a `dmb` memory
   barrier instruction, which is not possible in C++11.
-  
+
 Since my target architecture is x86 I've implemented the second
 option:
 
@@ -176,7 +176,7 @@ following correct assembly:
   4014f5:	83 e2 01             	and    $0x1,%edx
   4014f8:	75 ee                	jne    4014e8 <_ZNK7rigtorp7SeqlockIiE4loadEv+0x8>
   // return copy;
-  4014fa:	f3 c3                	repz retq 
+  4014fa:	f3 c3                	repz retq
   4014fc:	0f 1f 40 00          	nopl   0x0(%rax)
 ```
 
