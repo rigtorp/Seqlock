@@ -3,24 +3,37 @@
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-json
+      - id: pretty-format-json
+        args: [--autofix, --no-sort-keys]
       - id: check-merge-conflict
       - id: check-added-large-files
 
   - repo: https://github.com/pre-commit/mirrors-clang-format
-    rev: v23.1.8
+    rev: 83fd2c08b5d8d02b304bb024983c775927ca13b3  # frozen: v23.1.8
     hooks:
       - id: clang-format
         types_or: [c++, c]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.8
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
     hooks:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: f9ea9a3fc0aa417e7aa0eef0d2477acbc75278c3  # frozen: v0.25.0
+    hooks:
+      - id: markdownlint-cli2
+        language_version: lts
+
+  - repo: https://github.com/BlankSpruce/gersemi-pre-commit
+    rev: 072e11022406245302f64a52dc3251d55890886e  # frozen: 0.30.3
+    hooks:
+      - id: gersemi
