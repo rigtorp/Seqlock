@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MIT
+# Copyright Erik Rigtorp <erik@rigtorp.se>
+
+name: Verification
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'include/**'
+      - 'verification/**'
+      - 'flake.nix'
+      - 'flake.lock'
+      - '.github/workflows/verification.yml'
+  pull_request:
+    paths:
+      - 'include/**'
+      - 'verification/**'
+      - 'flake.nix'
+      - 'flake.lock'
+      - '.github/workflows/verification.yml'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [genmc, klee, dartagnan]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - name: Run ${{ matrix.tool }} verification
+        run: nix run .#${{ matrix.tool }}
