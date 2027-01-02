@@ -110,11 +110,14 @@ the following assembly:
   401aea:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
 ```
 
-We see that the compiler did indeed hoist the load of the protected
-data outside the loop, so the data is no longer protected from torn
-reads. Interestingly, `clang++-3.7 -std=c++11 -O3` happens to emit
-the expected x86-64 instruction order (though the C++ code still has
-a data race and would not be safe on weakly ordered architectures):
+We see that the compiler hoisted the load of the protected data
+*before* `seq_.load(std::memory_order_acquire)`—a GCC bug
+([GCC Bug 78778](https://gcc.gnu.org/bugzilla/show_bug.cgi?id=78778),
+affecting GCC 5 through 7.3) uncovered while working on this library.
+Even after GCC fixed that bug, a non-atomic `copy = value_` is still a
+data race in C++11 and unsafe on weakly ordered architectures.
+Interestingly, `clang++-3.7 -std=c++11 -O3` happens to emit the
+expected x86-64 instruction order:
 
 ```text
 0000000000401520 <_ZNK7rigtorp7SeqlockIiLm64EE4loadEv>:
